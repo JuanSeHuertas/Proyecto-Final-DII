@@ -1,0 +1,94 @@
+{
+  "descripcion": "Grafo académico del enunciado: campus Príncipe (P) a Villa Campestre (V). Pesos simulados.",
+  "dirigido": false,
+  "unidad_pesos": "metros simulados",
+  "num_vertices": 8,
+  "num_aristas": 13,
+  "vertices": [
+    "P",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "V"
+  ],
+  "aristas": [
+    {
+      "u": "P",
+      "v": "A",
+      "peso": 350
+    },
+    {
+      "u": "P",
+      "v": "B",
+      "peso": 520
+    },
+    {
+      "u": "A",
+      "v": "C",
+      "peso": 400
+    },
+    {
+      "u": "A",
+      "v": "D",
+      "peso": 600
+    },
+    {
+      "u": "B",
+      "v": "D",
+      "peso": 220
+    },
+    {
+      "u": "B",
+      "v": "E",
+      "peso": 500
+    },
+    {
+      "u": "C",
+      "v": "D",
+      "peso": 250
+    },
+    {
+      "u": "C",
+      "v": "F",
+      "peso": 450
+    },
+    {
+      "u": "D",
+      "v": "F",
+      "peso": 180
+    },
+    {
+      "u": "D",
+      "v": "E",
+      "peso": 300
+    },
+    {
+      "u": "E",
+      "v": "F",
+      "peso": 250
+    },
+    {
+      "u": "E",
+      "v": "V",
+      "peso": 350
+    },
+    {
+      "u": "F",
+      "v": "V",
+      "peso": 390
+    }
+  ],
+  "significado_nodos": {
+    "P": "Campus Príncipe (origen)",
+    "A": "Punto intermedio A (abstracto)",
+    "B": "Punto intermedio B (abstracto)",
+    "C": "Punto intermedio C (abstracto)",
+    "D": "Punto intermedio D (abstracto)",
+    "E": "Punto intermedio E (abstracto)",
+    "F": "Punto intermedio F (abstracto)",
+    "V": "Campus Villa Campestre (destino)"
+  }
+}
