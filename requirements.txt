@@ -1,4 +1,4 @@
-# Librerías de apoyo permitidas por el enunciado (gráficas).
+# Librerías de apoyo permitidas por el enunciado.
 # Los algoritmos están implementados desde cero en src/.
-# La conexión con Ollama usa solo la librería estándar (urllib).
-matplotlib>=3.7
+matplotlib>=3.7   # gráficas
+requests>=2.28    # comunicación con Ollama (modelo de IA local)

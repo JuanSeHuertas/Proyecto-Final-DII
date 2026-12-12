@@ -1,0 +1,14 @@
+consulta_num,consulta,cambios_de_peso,origen,destino,ruta_python,costo_python,respuesta_agente,validacion,tiempo_dijkstra_ms,tiempo_total_ms
+1,¿Cuál es la ruta de menor costo entre P y V?,ninguno,P,V,P -> B -> D -> F -> V,1310,"La ruta de menor costo entre P y V es P -> B -> D -> F -> V, con un costo total de 1310 metros.",correcto,0.0772,33365.1
+2,¿Cuál es el camino más corto de A a E?,ninguno,A,E,A -> D -> E,900,"El camino más corto desde A hasta E es A -> D -> E, con un costo total de 900 metros.",correcto,0.2776,12296.3
+3,Ruta de menor costo desde C hasta V,ninguno,C,V,C -> D -> F -> V,820,"La ruta de menor costo desde C hasta V es C -> D -> F -> V, con un costo total de 820 metros.",correcto,0.0388,11270.8
+4,¿Cuál es la mejor ruta entre B y F?,ninguno,B,F,B -> D -> F,400,"La mejor ruta entre B y F es B -> D -> F, con un costo total de 400 metros. Se seleccionaron 3 vértices en orden y se realizaron 7 relajaciones exitosas.",correcto,0.0452,13925.0
+5,¿Cómo llego de V a P con el menor costo?,ninguno,V,P,V -> F -> D -> B -> P,1310,"Para llegar de V a P con el menor costo, debes seguir la ruta V -> F -> D -> B -> P, con un costo total de 1310 metros. Se seleccionaron 8 vértices en orden y se realizaron 10 relajaciones exitosas.",correcto,0.045,16695.9
+6,¿Cuál es la ruta más barata de D a A?,ninguno,D,A,D -> A,600,"La ruta más barata de D a A es D -> A, con un costo total de 600 metros. Se seleccionaron 7 vértices en orden y se realizaron 7 relajaciones exitosas.",correcto,0.0653,15427.0
+7,Camino de menor costo entre E y C,ninguno,E,C,E -> D -> C,550,"El camino de menor costo entre E y C es E -> D -> C, con un costo total de 550 metros.",correcto,0.0421,10639.7
+8,¿Cuál es la ruta de menor costo entre P y V?,D-F=500,P,V,P -> B -> E -> V,1370,"La ruta de menor costo entre P y V es P -> B -> E -> V, con un costo total de 1370 metros.",correcto,0.0945,10471.4
+9,¿Cuál es la ruta de menor costo entre B y V?,D-F=500,B,V,B -> E -> V,850,"La ruta de menor costo entre B y V es B -> E -> V, con un costo total de 850 metros.",correcto,0.0713,10889.6
+10,¿Cuál es la ruta de menor costo entre P y V?,D-F=500; B-E=900,P,V,P -> B -> D -> E -> V,1390,"La ruta de menor costo entre P y V es P -> B -> D -> E -> V, con un costo total de 1390 metros.",correcto,0.0431,10755.9
+11,¿Cuál es la ruta de menor costo entre A y V?,D-F=500; B-E=900,A,V,A -> C -> F -> V,1240,"La ruta de menor costo entre A y V es A -> C -> F -> V, con un costo total de 1240 metros.",correcto,0.063,10917.4
+12,¿Cuál es la ruta de menor costo entre P y V?,P-B=100,P,V,P -> B -> D -> F -> V,890,"La ruta de menor costo entre P y V es P -> B -> D -> F -> V, con un costo total de 890 metros.",correcto,0.0673,11359.9
+13,¿Cuál es la ruta de menor costo entre A y E?,P-B=100,A,E,A -> D -> E,900,"La ruta de menor costo entre A y E es A -> D -> E, con un costo total de 900 metros.",correcto,0.0427,10033.8

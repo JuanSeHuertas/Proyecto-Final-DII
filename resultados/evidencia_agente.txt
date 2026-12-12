@@ -1,0 +1,77 @@
+======================================================================
+2026-12-12 14:17:14 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Cuál es la ruta de menor costo entre P y V?
+Python calculó -> ruta: P -> B -> D -> F -> V | costo: 1310 m | seleccionados: P, A, B, D, C, F, E, V
+Agente: La ruta de menor costo entre P y V es: P -> B -> D -> F -> V. El costo total es de 1310 metros.
+Validación: CORRECTO (la ruta y el costo del agente coinciden con Python)
+Tiempo de Dijkstra: 0.1332 ms | Tiempo total del agente: 3277.5 ms
+======================================================================
+2026-12-12 14:17:47 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Cuál es el costo total de la ruta encontrada?
+Python calculó -> ruta: P -> B -> D -> F -> V | costo: 1310 m | seleccionados: P, A, B, D, C, F, E, V
+Agente: La ruta encontrada es: P -> B -> D -> F -> V. El costo total de esta ruta es de 1310 metros.
+Validación: CORRECTO (la ruta y el costo del agente coinciden con Python)
+Tiempo de Dijkstra: 0.0981 ms | Tiempo total del agente: 3191.1 ms
+======================================================================
+2026-12-12 14:17:52 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Cuál es el costo total de la ruta encontrada?
+Python calculó -> ruta: P -> B -> D -> F -> V | costo: 1310 m | seleccionados: P, A, B, D, C, F, E, V
+Agente: La ruta encontrada es: P -> B -> D -> F -> V. El costo total de esta ruta es de 1310 metros.
+Validación: CORRECTO (la ruta y el costo del agente coinciden con Python)
+Tiempo de Dijkstra: 0.0768 ms | Tiempo total del agente: 2650.3 ms
+======================================================================
+2026-12-12 14:18:20 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Qué nodos fueron seleccionados durante la ejecución de Dijkstra?
+Python calculó -> ruta: P -> B -> D -> F -> V | costo: 1310 m | seleccionados: P, A, B, D, C, F, E, V
+Agente: La ruta y el costo exactos para el nodo seleccionado durante la ejecución de Dijkstra son:
+
+Ruta: P -> B -> D -> F -> V
+Costo: 1310 metros
+
+El nodo seleccionado fue P, y el costo total fue 1310 metros.
+Validación: CORRECTO (la ruta y el costo del agente coinciden con Python)
+Tiempo de Dijkstra: 0.1075 ms | Tiempo total del agente: 3745.4 ms
+======================================================================
+2026-12-12 14:18:50 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Qué sucede si aumento el peso de la arista D–F?
+Cambio: D-F = 500
+Python calculó -> ruta: P -> B -> E -> V | costo: 1370 m | seleccionados: P, A, B, D, C, E, F, V
+Agente: La ruta actual es: P -> B -> E -> V. El costo total es de 1370 metros. Aumentar el peso de la arista D-F no afecta la ruta actual. La nueva ruta de P a V sería: P -> B -> E -> F -> V. El costo total se incrementaría a 1370 + 1370 = 2740 metros.
+Validación: CORRECTO (la ruta y el costo del agente coinciden con Python)
+Tiempo de Dijkstra: 0.0769 ms | Tiempo total del agente: 4146.2 ms
+======================================================================
+2026-12-12 14:18:52 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: restaurar
+Pesos originales restaurados.
+======================================================================
+2026-12-12 14:19:04 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Por qué Kruskal no reemplaza a Dijkstra?
+Agente: Kruskal no reemplaza a Dijkstra porque Dijkstra busca el camino de menor costo desde un origen, mientras que Kruskal construye un árbol de expansión mínima que almacena las aristas con menor costo. En nuestro grafo, la ruta mínima de P a V es P -> B -> D -> F -> V con costo 1310 m. Kruskal no reemplaza a Dijkstra porque no busca el camino más corto entre dos vértices, sino que almacena las aristas con menor costo.
+======================================================================
+2026-12-12 14:19:10 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Qué diferencia existe entre el tiempo de Dijkstra y el tiempo total del agente?
+Python: Tiempo de Dijkstra en Python: 0.0769 ms. Tiempo total del agente (Dijkstra + modelo de IA): 4146.2 ms.
+Agente: El tiempo de Dijkstra en Python es relativamente corto, con un tiempo de ejecución de 0.0769 segundos. En cambio, el tiempo total del agente (Dijkstra + modelo de IA) es de 4146.2 segundos. Esto significa que el agente utiliza más tiempo para ejecutarse que el tiempo de Dijkstra en Python.
+======================================================================
+2026-12-12 14:45:02 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: analiza el código
+Agente: 1) La estructura del código es la siguiente:
+
+   - El algoritmo se divide en dos partes principales: la búsqueda de vértices fijados y la búsqueda de vértices fuera de los fijados.
+   - La búsqueda de vértices fijados se realiza en el método `dijkstra(grafo, origen, destino, mostrar_pasos=False)`.
+   - El método `dijkstra(grafo, origen, destino, mostrar_pasos=False)` crea una lista de vértices fijados (`S`) y una lista de vértices fuera de los fijados (`orden`).
+   - El método `dijkstra(grafo, origen, destino, mostrar_pasos=False)` recorre el grafo y actualiza las distancias y los predecesores de los vértices fijados y los vértices fuera de los fijados.
+   - El método `dijkstra(grafo, origen, destino, mostrar_pasos=False)` devuelve un diccionario con las distancias y los predecesores de los vértices fijados y los vértices fuera de los fijados.
+
+2) La lógica del algoritmo es la siguiente:
+
+   - El algoritmo busca el vértice fijo con la menor distancia.
+   - Si no se encuentra un vértice fijo, se agrega al vértice fijo y se actualiza la distancia.
+   - Si se encuentra un vértice fijo, se agrega al vértice fijo y se actualiza la distancia.
+   - Si se encuentra un vértice fijo y ya se fijó en la cola, se ignora.
+   - Si se encuentra un vértice fijo y ya se fijó en la cola, se ignora.
+   - Si se encuentra un vértice fijo y ya se fijó en la cola, se ignora.
+   - Si se encuentra un vértice fijo y ya se fijó en la cola, se ignora.
+   - Si se encuentra un vértice fijo y ya se fijó en la cola, se ignora.
+   - Si se encuentra un vértice fijo y ya se fijó en la cola, se ignora.
+   - Si se encuentra un vértice fijo y ya se fijó en la
