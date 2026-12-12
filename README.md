@@ -33,15 +33,17 @@ Proyecto-Final-DII/
 ├── requirements.txt
 ├── src/
 │   ├── grafo.py              # Grafo original, construcción, cambio de pesos, JSON
-│   └── dijkstra.py           # Dijkstra (selección lineal y heapq) + tabla de iteraciones
+│   ├── dijkstra.py           # Dijkstra (selección lineal y heapq) + tabla de iteraciones
+│   └── visualizar_grafo.py   # Dibujo del grafo y de la ruta óptima (matplotlib)
 ├── tests/
 │   └── test_dijkstra.py      # Pruebas mínimas exigidas
 ├── datos/
 │   ├── grafo_original.json   # Grafo del enunciado
 │   └── grafos_experimentales/
 ├── resultados/
-│   └── graficas/
+│   └── graficas/             # grafo_original.png, ruta_optima_P_V.png
 └── docs/
+    └── desarrollo_manual_dijkstra.md   # Solución manual y tabla de iteraciones
 ```
 
 ## Requisitos
@@ -66,13 +68,17 @@ python -m unittest discover -s tests -v
 
 # Regenerar datos/grafo_original.json
 python src/grafo.py
+
+# Dibujar el grafo y la ruta óptima (requiere matplotlib)
+python src/visualizar_grafo.py
+python src/visualizar_grafo.py A E
 ```
 
 ## Estado del proyecto
 
 - [x] Grafo original modelado y exportado
 - [x] Dijkstra implementado desde cero (lineal y heapq) con pruebas
-- [ ] Desarrollo manual de Dijkstra y tabla de iteraciones
+- [x] Desarrollo manual de Dijkstra y tabla de iteraciones ([docs/desarrollo_manual_dijkstra.md](docs/desarrollo_manual_dijkstra.md))
 - [ ] Grafos experimentales, mediciones (CSV) y gráficas
 - [ ] Agente de IA local con Ollama
 - [ ] Prueba de consistencia del agente
