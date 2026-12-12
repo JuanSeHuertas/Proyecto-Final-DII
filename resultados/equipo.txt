@@ -1,0 +1,6 @@
+Procesador: Intel64 Family 6 Model 126 Stepping 5, GenuineIntel
+Sistema operativo: Windows-11-10.0.26300-SP0
+Versión de Python: 3.13.14
+Estructura de datos: lista de adyacencia (diccionario de listas de tuplas)
+Repeticiones por medición: 30
+Fecha: 2026-12-12 14:08

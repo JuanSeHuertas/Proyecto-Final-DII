@@ -6,16 +6,17 @@
 # Laboratorio 5
 #
 # Archivo: grafo.py
-# Propósito: definir el grafo académico del proyecto (campus Príncipe -> Villa
-# Campestre) y funciones auxiliares para construir y modificar grafos
-# representados como listas de adyacencia.
+# Propósito: guardar el grafo del proyecto (campus Príncipe -> Villa Campestre)
+# y las funciones para construirlo, cambiar pesos y guardarlo/leerlo en CSV.
+#
+# El grafo se representa con una LISTA DE ADYACENCIA: un diccionario donde
+# cada vértice tiene la lista de sus vecinos con el peso de la arista.
+#   grafo = {"P": [("A", 350), ("B", 520)], "A": [("P", 350), ...], ...}
 
-import json
-import os
+import csv
 
-# Aristas del grafo original (Tabla de aristas y pesos del enunciado).
-# Cada tupla es (vértice_1, vértice_2, peso en metros simulados).
-# El grafo es NO dirigido: cada arista se puede recorrer en ambos sentidos.
+# Aristas del enunciado: (vértice 1, vértice 2, peso en metros simulados).
+# El grafo es NO dirigido: cada arista se puede recorrer en los dos sentidos.
 ARISTAS_ORIGINALES = [
     ("P", "A", 350), ("P", "B", 520),
     ("A", "C", 400), ("A", "D", 600),
@@ -26,147 +27,102 @@ ARISTAS_ORIGINALES = [
     ("F", "V", 390),
 ]
 
-# Significado de cada nodo dentro del ejercicio.
-SIGNIFICADO_NODOS = {
+# Qué significa cada vértice dentro del ejercicio.
+SIGNIFICADO = {
     "P": "Campus Príncipe (origen)",
-    "A": "Punto intermedio A (abstracto)",
-    "B": "Punto intermedio B (abstracto)",
-    "C": "Punto intermedio C (abstracto)",
-    "D": "Punto intermedio D (abstracto)",
-    "E": "Punto intermedio E (abstracto)",
-    "F": "Punto intermedio F (abstracto)",
+    "A": "Punto intermedio A",
+    "B": "Punto intermedio B",
+    "C": "Punto intermedio C",
+    "D": "Punto intermedio D",
+    "E": "Punto intermedio E",
+    "F": "Punto intermedio F",
     "V": "Campus Villa Campestre (destino)",
 }
 
 
-# Descripción de la función: construye un grafo no dirigido como lista de
-# adyacencia a partir de una lista de aristas con peso.
+# Descripción de la función: construye la lista de adyacencia a partir de una
+# lista de aristas. Como el grafo es no dirigido, cada arista se agrega en
+# los dos vértices.
 # Parámetros:
 #   aristas: lista de tuplas (u, v, peso).
-#   vertices: (opcional) lista de vértices extra, útil para incluir nodos
-#             aislados que no aparecen en ninguna arista.
 # Retorna: diccionario {vértice: [(vecino, peso), ...]}.
 # Ejemplo: construir_grafo([("P", "A", 350)])
 #          -> {"P": [("A", 350)], "A": [("P", 350)]}
-def construir_grafo(aristas, vertices=None):
+def construir_grafo(aristas):
     grafo = {}
-    for vertice in (vertices or []):
-        grafo.setdefault(vertice, [])
     for u, v, peso in aristas:
-        grafo.setdefault(u, []).append((v, peso))
-        grafo.setdefault(v, []).append((u, peso))
+        if u not in grafo:
+            grafo[u] = []
+        if v not in grafo:
+            grafo[v] = []
+        grafo[u].append((v, peso))
+        grafo[v].append((u, peso))
     return grafo
 
 
-# Descripción de la función: devuelve una copia nueva del grafo original del
-# proyecto (8 vértices, 13 aristas) como lista de adyacencia.
+# Descripción de la función: devuelve el grafo original del proyecto.
 # Parámetros: ninguno.
-# Retorna: diccionario {vértice: [(vecino, peso), ...]}.
+# Retorna: lista de adyacencia del grafo de 8 vértices y 13 aristas.
 # Ejemplo: grafo_original()["P"] -> [("A", 350), ("B", 520)]
 def grafo_original():
     return construir_grafo(ARISTAS_ORIGINALES)
 
 
-# Descripción de la función: cambia el peso de la arista u–v en ambos
-# sentidos (el grafo es no dirigido). Sirve para las pruebas de cambios
-# controlados de pesos que pide el enunciado.
+# Descripción de la función: cambia el peso de la arista u–v en los dos
+# sentidos. Se usa para las pruebas de cambios controlados de pesos.
 # Parámetros:
 #   grafo: lista de adyacencia que se va a modificar.
 #   u, v: extremos de la arista.
 #   nuevo_peso: número con el peso nuevo.
-# Retorna: None. Lanza ValueError si la arista no existe.
-# Ejemplo: cambiar_peso(g, "D", "F", 500) -> la arista D–F pasa de 180 a 500
+# Retorna: True si la arista existía y se cambió, False si no existe.
+# Ejemplo: cambiar_peso(g, "D", "F", 500) -> True (D–F pasa de 180 a 500)
 def cambiar_peso(grafo, u, v, nuevo_peso):
+    if u not in grafo or v not in grafo:
+        return False
     encontrada = False
-    for a, b in ((u, v), (v, u)):
-        vecinos = grafo.get(a, [])
-        for i, (vecino, _) in enumerate(vecinos):
-            if vecino == b:
-                vecinos[i] = (vecino, nuevo_peso)
-                encontrada = True
-    if not encontrada:
-        raise ValueError(f"La arista {u}–{v} no existe en el grafo.")
+    for i in range(len(grafo[u])):
+        if grafo[u][i][0] == v:
+            grafo[u][i] = (v, nuevo_peso)
+            encontrada = True
+    for i in range(len(grafo[v])):
+        if grafo[v][i][0] == u:
+            grafo[v][i] = (u, nuevo_peso)
+    return encontrada
 
 
-# Descripción de la función: lista las aristas del grafo sin repetirlas
-# (cada arista no dirigida aparece una sola vez).
+# Descripción de la función: guarda una lista de aristas en un archivo CSV
+# (se puede abrir en Excel). Cada fila es: origen, destino, peso.
 # Parámetros:
-#   grafo: lista de adyacencia.
-# Retorna: lista de tuplas (u, v, peso).
-# Ejemplo: listar_aristas(construir_grafo([("P", "A", 350)])) -> [("P", "A", 350)]
-def listar_aristas(grafo):
-    vistas = set()
-    aristas = []
-    for u, vecinos in grafo.items():
-        for v, peso in vecinos:
-            clave = tuple(sorted((u, v)))
-            if clave not in vistas:
-                vistas.add(clave)
-                aristas.append((u, v, peso))
-    return aristas
-
-
-# Descripción de la función: guarda un grafo en un archivo JSON como lista de
-# aristas, junto con una descripción y datos básicos (vértices, aristas).
-# Sirve para entregar el grafo original y los grafos experimentales.
-# Parámetros:
-#   grafo: lista de adyacencia.
-#   ruta_archivo: ruta del archivo .json que se va a crear.
-#   descripcion: texto corto que explica de dónde sale el grafo.
-#   extra: (opcional) diccionario con datos adicionales (semilla, densidad...).
+#   aristas: lista de tuplas (u, v, peso).
+#   ruta_archivo: nombre del archivo .csv.
 # Retorna: None (crea el archivo).
-# Ejemplo: guardar_grafo_json(grafo_original(), "datos/grafo_original.json",
-#                             "Grafo académico del enunciado")
-def guardar_grafo_json(grafo, ruta_archivo, descripcion, extra=None):
-    aristas = listar_aristas(grafo)
-    contenido = {
-        "descripcion": descripcion,
-        "dirigido": False,
-        "unidad_pesos": "metros simulados",
-        "num_vertices": len(grafo),
-        "num_aristas": len(aristas),
-        "vertices": list(grafo.keys()),
-        "aristas": [{"u": u, "v": v, "peso": peso} for u, v, peso in aristas],
-    }
-    if extra:
-        contenido.update(extra)
-    carpeta = os.path.dirname(ruta_archivo)
-    if carpeta:
-        os.makedirs(carpeta, exist_ok=True)
-    with open(ruta_archivo, "w", encoding="utf-8") as archivo:
-        json.dump(contenido, archivo, ensure_ascii=False, indent=2)
+# Ejemplo: guardar_aristas_csv(ARISTAS_ORIGINALES, "datos/grafo_original.csv")
+def guardar_aristas_csv(aristas, ruta_archivo):
+    with open(ruta_archivo, "w", newline="", encoding="utf-8") as archivo:
+        escritor = csv.writer(archivo)
+        escritor.writerow(["vertice_1", "vertice_2", "peso"])
+        for u, v, peso in aristas:
+            escritor.writerow([u, v, peso])
 
 
-# Descripción de la función: carga un grafo guardado con guardar_grafo_json y
-# lo devuelve como lista de adyacencia.
+# Descripción de la función: lee un CSV de aristas y construye el grafo.
 # Parámetros:
-#   ruta_archivo: ruta del archivo .json.
-# Retorna: diccionario {vértice: [(vecino, peso), ...]}.
-# Ejemplo: cargar_grafo_json("datos/grafo_original.json")["P"]
+#   ruta_archivo: nombre del archivo .csv.
+# Retorna: lista de adyacencia.
+# Ejemplo: cargar_grafo_csv("datos/grafo_original.csv")["P"]
 #          -> [("A", 350), ("B", 520)]
-def cargar_grafo_json(ruta_archivo):
-    with open(ruta_archivo, "r", encoding="utf-8") as archivo:
-        contenido = json.load(archivo)
-    aristas = [(a["u"], a["v"], a["peso"]) for a in contenido["aristas"]]
-    return construir_grafo(aristas, vertices=contenido.get("vertices"))
+def cargar_grafo_csv(ruta_archivo):
+    aristas = []
+    with open(ruta_archivo, newline="", encoding="utf-8") as archivo:
+        lector = csv.reader(archivo)
+        next(lector)  # se salta el encabezado
+        for fila in lector:
+            aristas.append((fila[0], fila[1], int(fila[2])))
+    return construir_grafo(aristas)
 
 
-# Descripción de la función: al ejecutar este archivo directamente, guarda el
-# grafo original del proyecto en datos/grafo_original.json.
-# Parámetros: ninguno.
-# Retorna: None.
-# Ejemplo: python src/grafo.py -> crea datos/grafo_original.json
-def main():
-    raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    ruta = os.path.join(raiz, "datos", "grafo_original.json")
-    guardar_grafo_json(
-        grafo_original(), ruta,
-        "Grafo académico del enunciado: campus Príncipe (P) a Villa Campestre (V). "
-        "Pesos simulados.",
-        extra={"significado_nodos": SIGNIFICADO_NODOS},
-    )
-    print(f"Grafo original guardado en {ruta}")
-
-
+# Al ejecutar este archivo se guarda el grafo original en datos/.
+# Uso (desde la raíz del repositorio): python src/grafo.py
 if __name__ == "__main__":
-    main()
+    guardar_aristas_csv(ARISTAS_ORIGINALES, "datos/grafo_original.csv")
+    print("Grafo original guardado en datos/grafo_original.csv")
