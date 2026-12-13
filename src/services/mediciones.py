@@ -1,8 +1,8 @@
-# Integrante1: PrimerNombre SegundoApellido – código1
-# Integrante2: PrimerNombre SegundoApellido – código2
-# Integrante3: PrimerNombre SegundoApellido – código3
+# Integrante 1: Juan Sebastián Huertas Montoya – 2459505
+# Integrante 2: Juan Esteban Herrera Jaramillo – 2569084
+# Integrante 3: Juan José Cardona Rodríguez – 2569066
 # Docente: Luis Germán Toro Pareja
-# Número de grupo:
+# Número de grupo: 51
 # Laboratorio 5
 #
 # Archivo: mediciones.py
@@ -19,8 +19,8 @@
 #   8. Se guardan los datos del equipo, Python, estructura de datos y densidad.
 #
 # Uso (desde la raíz del repositorio):
-#   python src/generador_grafos.py   (primero, una sola vez)
-#   python src/mediciones.py
+#   python -m src.models.generador_grafos   (primero, una sola vez)
+#   python -m src.services.mediciones
 
 import csv
 import platform
@@ -29,9 +29,10 @@ import time
 
 import matplotlib.pyplot as plt
 
-from dijkstra import dijkstra, dijkstra_heap
-from generador_grafos import densidad
-from grafo import cargar_grafo_csv, grafo_original
+from src.models.dijkstra import dijkstra, dijkstra_heap
+from src.models.generador_grafos import densidad
+from src.models.grafo import cargar_grafo_csv, grafo_original
+from src.rutas import DATOS, RESULTADOS
 
 REPETICIONES = 30
 
@@ -40,9 +41,9 @@ REPETICIONES = 30
 # Dijkstra tiene que fijar todos los vértices y los tamaños son comparables.
 CASOS = [
     ("original (8)", None, "P"),
-    ("50 vértices", "datos/grafos_experimentales/grafo_50.csv", "0"),
-    ("100 vértices", "datos/grafos_experimentales/grafo_100.csv", "0"),
-    ("500 vértices", "datos/grafos_experimentales/grafo_500.csv", "0"),
+    ("50 vértices", DATOS / "grafos_experimentales" / "grafo_50.csv", "0"),
+    ("100 vértices", DATOS / "grafos_experimentales" / "grafo_100.csv", "0"),
+    ("500 vértices", DATOS / "grafos_experimentales" / "grafo_500.csv", "0"),
 ]
 
 
@@ -95,6 +96,30 @@ def medir(algoritmo, grafo, origen, destino):
     return tiempos
 
 
+# Descripción de la función: obtiene el nombre del procesador de forma
+# multiplataforma (incluye lectura de /proc/cpuinfo en Linux cuando
+# platform.processor() devuelve una cadena vacía).
+# Parámetros: ninguno.
+# Retorna: cadena con el nombre o arquitectura del procesador.
+def obtener_nombre_procesador():
+    nombre = platform.processor().strip()
+    if nombre != "":
+        return nombre
+    try:
+        with open("/proc/cpuinfo", "r", encoding="utf-8") as archivo:
+            for linea in archivo:
+                if linea.lower().startswith("model name"):
+                    partes = linea.split(":", 1)
+                    if len(partes) == 2 and partes[1].strip() != "":
+                        return partes[1].strip()
+    except OSError:
+        pass
+    maquina = platform.machine().strip()
+    if maquina != "":
+        return maquina
+    return "Desconocido"
+
+
 # Descripción de la función: guarda en un archivo de texto los datos del
 # equipo donde se hicieron las mediciones.
 # Parámetros:
@@ -103,7 +128,7 @@ def medir(algoritmo, grafo, origen, destino):
 # Ejemplo: guardar_datos_equipo("resultados/equipo.txt")
 def guardar_datos_equipo(ruta_archivo):
     with open(ruta_archivo, "w", encoding="utf-8") as archivo:
-        archivo.write("Procesador: " + platform.processor() + "\n")
+        archivo.write("Procesador: " + obtener_nombre_procesador() + "\n")
         archivo.write("Sistema operativo: " + platform.platform() + "\n")
         archivo.write("Versión de Python: " + platform.python_version() + "\n")
         archivo.write("Estructura de datos: lista de adyacencia "
@@ -147,17 +172,25 @@ def graficar(filas, ruta_archivo):
     plt.close()
 
 
-# Programa principal.
-if __name__ == "__main__":
-    print("Equipo:", platform.processor(), "|", platform.platform(),
-          "| Python", platform.python_version())
-    guardar_datos_equipo("resultados/equipo.txt")
-
-    filas = []          # resumen (una fila por grafo y versión)
-    detalle = []        # cada una de las repeticiones
-
+# Descripción de la función: ejecuta el protocolo completo de mediciones
+# (lineal y heap) sobre los grafos de 8, 50, 100 y 500 vértices y guarda los
+# archivos CSV, datos del equipo y gráfica comparativa.
+# Parámetros:
+#   ruta_mediciones, ruta_detalle, ruta_equipo, ruta_grafica: rutas de salida (opcionales).
+#   callback_progreso: función opcional (paso_actual, total_pasos, mensaje).
+# Retorna: lista de diccionarios con el resumen de mediciones.
+def ejecutar_mediciones(ruta_mediciones=None, ruta_detalle=None, ruta_equipo=None,
+                        ruta_grafica=None, callback_progreso=None):
+    ruta_mediciones = ruta_mediciones or RESULTADOS / "mediciones.csv"
+    ruta_detalle = ruta_detalle or RESULTADOS / "mediciones_detalle.csv"
+    ruta_equipo = ruta_equipo or RESULTADOS / "equipo.txt"
+    ruta_grafica = ruta_grafica or RESULTADOS / "graficas" / "tiempos_dijkstra.png"
+    guardar_datos_equipo(ruta_equipo)
+    filas = []
+    detalle = []
+    paso_actual = 0
+    total_pasos = len(CASOS) * 2
     for nombre, archivo, origen in CASOS:
-        # 1. Cargar el grafo y escoger el destino ANTES de medir.
         if archivo is None:
             grafo = grafo_original()
         else:
@@ -166,18 +199,23 @@ if __name__ == "__main__":
         n = len(grafo)
         m = contar_aristas(grafo)
 
-        # 3. Prueba inicial: las dos versiones deben dar el mismo costo.
         prueba_lineal = dijkstra(grafo, origen, destino)
         prueba_heap = dijkstra_heap(grafo, origen, destino)
         if prueba_lineal["costo"] != prueba_heap["costo"]:
-            print("ERROR: las dos versiones no coinciden en", nombre)
+            raise ValueError("Las dos versiones de Dijkstra no coinciden en " + nombre)
 
         for version, algoritmo in [("lineal", dijkstra), ("heap", dijkstra_heap)]:
+            if version == "lineal":
+                resultado_version = prueba_lineal
+            else:
+                resultado_version = prueba_heap
+            paso_actual += 1
+            if callback_progreso is not None:
+                callback_progreso(paso_actual, total_pasos, "Midiendo " + nombre + " (" + version + ")")
             tiempos = medir(algoritmo, grafo, origen, destino)
             mediana = statistics.median(tiempos)
             promedio = statistics.mean(tiempos)
             desviacion = statistics.stdev(tiempos)
-            # Variación importante: la desviación supera el 20 % del promedio.
             if desviacion > 0.20 * promedio:
                 variacion = "si"
             else:
@@ -187,9 +225,9 @@ if __name__ == "__main__":
                 "grafo": nombre, "vertices": n, "aristas": m,
                 "densidad": densidad(n, m), "version": version,
                 "origen": origen, "destino": destino,
-                "costo": prueba_lineal["costo"],
-                "nodos_extraidos": prueba_lineal["nodos_extraidos"],
-                "relajaciones_exitosas": prueba_lineal["relajaciones_exitosas"],
+                "costo": resultado_version["costo"],
+                "nodos_extraidos": resultado_version["nodos_extraidos"],
+                "relajaciones_exitosas": resultado_version["relajaciones_exitosas"],
                 "repeticiones": REPETICIONES,
                 "mediana_ms": round(mediana, 4), "promedio_ms": round(promedio, 4),
                 "desviacion_ms": round(desviacion, 4),
@@ -199,19 +237,25 @@ if __name__ == "__main__":
             for i in range(len(tiempos)):
                 detalle.append({"grafo": nombre, "version": version,
                                 "repeticion": i + 1, "tiempo_ms": round(tiempos[i], 4)})
-            print(nombre, "|", version, "| mediana", round(mediana, 4), "ms | promedio",
-                  round(promedio, 4), "ms | variación importante:", variacion)
-
-    # Guardar los resultados en CSV (se pueden abrir en Excel).
-    with open("resultados/mediciones.csv", "w", newline="", encoding="utf-8") as archivo:
+    with open(ruta_mediciones, "w", newline="", encoding="utf-8") as archivo:
         escritor = csv.DictWriter(archivo, fieldnames=list(filas[0].keys()))
         escritor.writeheader()
         escritor.writerows(filas)
-    with open("resultados/mediciones_detalle.csv", "w", newline="", encoding="utf-8") as archivo:
+    with open(ruta_detalle, "w", newline="", encoding="utf-8") as archivo:
         escritor = csv.DictWriter(archivo, fieldnames=list(detalle[0].keys()))
         escritor.writeheader()
         escritor.writerows(detalle)
 
-    graficar(filas, "resultados/graficas/tiempos_dijkstra.png")
+    graficar(filas, ruta_grafica)
+    return filas
+
+
+if __name__ == "__main__":
+    print("Equipo:", obtener_nombre_procesador(), "|", platform.platform(),
+          "| Python", platform.python_version())
+    for fila in ejecutar_mediciones():
+        print(fila["grafo"], "|", fila["version"], "| mediana", fila["mediana_ms"],
+              "ms | promedio", fila["promedio_ms"], "ms | variación importante:",
+              fila["variacion_importante"])
     print("Listo: resultados/mediciones.csv, resultados/mediciones_detalle.csv,")
     print("       resultados/equipo.txt y resultados/graficas/tiempos_dijkstra.png")

@@ -1,8 +1,8 @@
-# Integrante1: PrimerNombre SegundoApellido – código1
-# Integrante2: PrimerNombre SegundoApellido – código2
-# Integrante3: PrimerNombre SegundoApellido – código3
+# Integrante 1: Juan Sebastián Huertas Montoya – 2459505
+# Integrante 2: Juan Esteban Herrera Jaramillo – 2569084
+# Integrante 3: Juan José Cardona Rodríguez – 2569066
 # Docente: Luis Germán Toro Pareja
-# Número de grupo:
+# Número de grupo: 51
 # Laboratorio 5
 #
 # Archivo: test_dijkstra.py
@@ -18,10 +18,10 @@
 import sys
 import unittest
 
-sys.path.append("src")   # para poder importar los archivos de la carpeta src
+sys.path.insert(0, ".")
 
-from dijkstra import dijkstra, dijkstra_heap
-from grafo import cambiar_peso, construir_grafo, grafo_original
+from src.models.dijkstra import dijkstra, dijkstra_heap
+from src.models.grafo import cambiar_peso, construir_grafo, grafo_original
 
 
 # Descripción de la función: suma los pesos de las aristas de una ruta.

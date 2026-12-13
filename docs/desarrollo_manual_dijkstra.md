@@ -1,8 +1,8 @@
 # Desarrollo manual del algoritmo de Dijkstra
 
 **Proyecto final — Matemáticas Discretas II · Laboratorio 5**
-Docente: Luis Germán Toro Pareja · Grupo: _(completar)_
-Integrantes: _(completar nombres y códigos)_
+Docente: Luis Germán Toro Pareja · Grupo: 51
+Integrantes: Juan Sebastián Huertas Montoya (2459505), Juan Esteban Herrera Jaramillo (2569084), Juan José Cardona Rodríguez (2569066)
 
 ---
 
@@ -221,7 +221,7 @@ w(P,B) + w(B,D) + w(D,F) + w(F,V) = 520 + 220 + 180 + 390 = **1310 m** = L(V) �
 
 La ruta de Dijkstra es la única de costo 1310, así que no hay empate.
 
-**Verificación con el programa.** `python src/dijkstra.py` imprime la misma tabla, la misma ruta y el mismo costo:
+**Verificación con el programa.** `python -m src.models.dijkstra` imprime la misma tabla, la misma ruta y el mismo costo:
 
 ```
 Ruta: P -> B -> D -> F -> V
