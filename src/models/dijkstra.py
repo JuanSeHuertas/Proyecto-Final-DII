@@ -1,8 +1,8 @@
-# Integrante1: PrimerNombre SegundoApellido – código1
-# Integrante2: PrimerNombre SegundoApellido – código2
-# Integrante3: PrimerNombre SegundoApellido – código3
+# Integrante 1: Juan Sebastián Huertas Montoya – 2459505
+# Integrante 2: Juan Esteban Herrera Jaramillo – 2569084
+# Integrante 3: Juan José Cardona Rodríguez – 2569066
 # Docente: Luis Germán Toro Pareja
-# Número de grupo:
+# Número de grupo: 51
 # Laboratorio 5
 #
 # Archivo: dijkstra.py
@@ -15,13 +15,13 @@
 # heapq solo es una estructura de datos de apoyo; el algoritmo es propio.
 #
 # Uso (desde la raíz del repositorio):
-#   python src/dijkstra.py        -> resuelve P -> V mostrando cada iteración
-#   python src/dijkstra.py A E    -> resuelve A -> E
+#   python -m src.models.dijkstra        -> resuelve P -> V mostrando cada iteración
+#   python -m src.models.dijkstra A E    -> resuelve A -> E
 
 import heapq
 import sys
 
-from grafo import grafo_original
+from src.models.grafo import grafo_original
 
 INFINITO = float("inf")
 
@@ -224,9 +224,13 @@ def imprimir_resultado(resultado):
     print("Orden de selección:", ", ".join(resultado["orden_seleccion"]))
     print("Nodos extraídos/seleccionados:", resultado["nodos_extraidos"])
     print("Relajaciones exitosas:", resultado["relajaciones_exitosas"])
-    print("Distancias finales:")
+    print("Distancias al finalizar (definitivas en S / provisionales fuera de S):")
+    fijados = set(resultado["orden_seleccion"])
     for vertice in resultado["distancias"]:
-        distancia = texto_distancia(resultado["distancias"][vertice])
+        valor = resultado["distancias"][vertice]
+        distancia = texto_distancia(valor)
+        if vertice not in fijados and valor != INFINITO:
+            distancia = distancia + " (provisional)"
         print("   ", vertice, "=", distancia, "  predecesor:", resultado["predecesores"][vertice])
 
 

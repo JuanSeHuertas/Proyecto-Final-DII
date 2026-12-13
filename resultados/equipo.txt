@@ -1,6 +1,6 @@
-Procesador: Intel64 Family 6 Model 126 Stepping 5, GenuineIntel
-Sistema operativo: Windows-11-10.0.26300-SP0
-Versión de Python: 3.13.14
+Procesador: Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz
+Sistema operativo: Linux-7.2.11-200.fc44.x86_64-x86_64-with-glibc2.43
+Versión de Python: 3.14.8
 Estructura de datos: lista de adyacencia (diccionario de listas de tuplas)
 Repeticiones por medición: 30
-Fecha: 2026-12-12 14:08
+Fecha: 2026-12-13 17:59

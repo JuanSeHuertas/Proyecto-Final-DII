@@ -1,8 +1,8 @@
-# Integrante1: PrimerNombre SegundoApellido – código1
-# Integrante2: PrimerNombre SegundoApellido – código2
-# Integrante3: PrimerNombre SegundoApellido – código3
+# Integrante 1: Juan Sebastián Huertas Montoya – 2459505
+# Integrante 2: Juan Esteban Herrera Jaramillo – 2569084
+# Integrante 3: Juan José Cardona Rodríguez – 2569066
 # Docente: Luis Germán Toro Pareja
-# Número de grupo:
+# Número de grupo: 51
 # Laboratorio 5
 #
 # Archivo: agente.py
@@ -19,8 +19,8 @@
 # Requisitos: Ollama abierto y el modelo descargado:
 #   ollama pull qwen2.5:0.5b-instruct
 # Uso (desde la raíz del repositorio):
-#   python src/agente.py                 -> usa qwen2.5:0.5b-instruct
-#   python src/agente.py qwen2.5:7b      -> usa otro modelo
+#   python -m src.services.agente                 -> usa qwen2.5:0.5b-instruct
+#   python -m src.services.agente qwen2.5:7b      -> usa otro modelo
 
 import re
 import subprocess
@@ -29,13 +29,15 @@ import time
 
 import requests
 
-from dijkstra import dijkstra
-from grafo import cambiar_peso, grafo_original
+from src.configuracion import MODELO_OLLAMA, URL_BASE_OLLAMA
+from src.models.dijkstra import dijkstra
+from src.models.grafo import cambiar_peso, grafo_original
+from src.rutas import RAIZ, RESULTADOS
 
-URL_OLLAMA = "http://localhost:11434/api/generate"
-MODELO = "qwen2.5:0.5b-instruct"
+URL_OLLAMA = URL_BASE_OLLAMA + "/api/generate"
+MODELO = MODELO_OLLAMA
 VERTICES = ["P", "A", "B", "C", "D", "E", "F", "V"]
-ARCHIVO_EVIDENCIA = "resultados/evidencia_agente.txt"
+ARCHIVO_EVIDENCIA = RESULTADOS / "evidencia_agente.txt"
 
 # Notas de teoría que el modelo usa para responder preguntas conceptuales.
 TEORIA = """
@@ -73,7 +75,7 @@ TEORIA = """
 #       los datos, y el castigo lo empuja a inventar otra.
 # Retorna: texto de la respuesta del modelo (o un aviso si no respondió).
 # Ejemplo: preguntar_al_modelo("Di hola") -> "¡Hola!"
-def preguntar_al_modelo(prompt, limite_tokens=300, evitar_repeticion=False):
+def preguntar_al_modelo(prompt, limite_tokens=300, evitar_repeticion=False, modelo=None):
     opciones = {
         "temperature": 0,              # respuestas estables (sin azar)
         "num_predict": limite_tokens,  # largo máximo de la respuesta
@@ -81,7 +83,7 @@ def preguntar_al_modelo(prompt, limite_tokens=300, evitar_repeticion=False):
     }
     if evitar_repeticion:
         opciones["repeat_penalty"] = 1.3
-    datos = {"model": MODELO, "prompt": prompt, "stream": False, "options": opciones}
+    datos = {"model": modelo or MODELO, "prompt": prompt, "stream": False, "options": opciones}
     try:
         respuesta = requests.post(URL_OLLAMA, json=datos, timeout=300)
         return respuesta.json()["response"].strip()
@@ -108,16 +110,21 @@ def separar_palabras(texto):
 #   consulta: pregunta del usuario.
 # Retorna: lista de vértices encontrados.
 # Ejemplo: buscar_vertices("¿Ruta de menor costo entre P y V?") -> ["P", "V"]
-def buscar_vertices(consulta):
-    encontrados = []
-    for palabra in separar_palabras(consulta):
-        if palabra in VERTICES:
-            encontrados.append(palabra)
-        elif palabra.lower() in ["príncipe", "principe"]:
-            encontrados.append("P")
-        elif palabra.lower() == "villa":
-            encontrados.append("V")
-    return encontrados
+def buscar_vertices(consulta, vertices=None):
+    if vertices is None:
+        disponibles = list(VERTICES)
+    else:
+        disponibles = list(vertices)
+    alternativas = {vertice: vertice for vertice in disponibles if vertice}
+    if "P" in disponibles:
+        alternativas.update({"Príncipe": "P", "Principe": "P", "príncipe": "P", "principe": "P"})
+    if "V" in disponibles:
+        alternativas.update({"Villa": "V", "villa": "V"})
+    if not alternativas:
+        return []
+    patron = "|".join(re.escape(nombre) for nombre in sorted(alternativas, key=len, reverse=True))
+    return [alternativas[coincidencia.group()] for coincidencia in
+            re.finditer(r"(?<!\w)(?:" + patron + r")(?!\w)", consulta)]
 
 
 # Descripción de la función: busca el primer número entero en la consulta.
@@ -125,11 +132,13 @@ def buscar_vertices(consulta):
 #   consulta: pregunta del usuario.
 # Retorna: el número, o None si no hay ninguno.
 # Ejemplo: buscar_numero("cambia el peso de D-F a 500") -> 500
-def buscar_numero(consulta):
-    for palabra in separar_palabras(consulta):
-        if palabra.isdigit():
-            return int(palabra)
-    return None
+def buscar_numero(consulta, ultimo=False):
+    numeros = re.findall(r"(?<![\w-])[+-]?\d+(?!\w)", consulta)
+    if not numeros:
+        return None
+    if ultimo:
+        return int(numeros[-1])
+    return int(numeros[0])
 
 
 # Descripción de la función: suma los pesos de una ruta. Si dos vértices
@@ -158,12 +167,20 @@ def costo_de_ruta(grafo, ruta):
 #   texto: respuesta del agente.
 # Retorna: lista de rutas; cada ruta es una lista de vértices.
 # Ejemplo: rutas_con_flechas("Va de P -> B -> D y cuesta 740 m") -> [["P", "B", "D"]]
-def rutas_con_flechas(texto):
+def rutas_con_flechas(texto, vertices=None):
     texto = texto.replace("→", "->")
     rutas = []
-    # Una letra de vértice seguida de una o más parejas "-> letra".
-    for grupo in re.findall(r"[PABCDEFV](?:\s*->\s*[PABCDEFV])+", texto):
-        rutas.append(grupo.replace("->", " ").split())
+    if vertices is None:
+        base_vertices = VERTICES
+    else:
+        base_vertices = vertices
+    disponibles = [vertice for vertice in base_vertices if vertice]
+    if not disponibles:
+        return rutas
+    etiqueta = "(?:" + "|".join(re.escape(vertice) for vertice in sorted(disponibles, key=len, reverse=True)) + ")"
+    patron = r"(?<!\w)" + etiqueta + r"(?:\s*->\s*" + etiqueta + r")+(?!\w)"
+    for grupo in re.findall(patron, texto):
+        rutas.append([vertice.strip() for vertice in grupo.split("->")])
     return rutas
 
 
@@ -180,38 +197,140 @@ def numeros_en_metros(texto):
     return numeros
 
 
+# Descripción de la función: comprueba si un número entero aparece como número
+# independiente en el texto (acepta separadores de miles como 1.310, pero evita
+# falsos positivos como encontrar 1310 dentro de 13100).
+# Parámetros:
+#   texto: respuesta del agente.
+#   valor: número entero exacto a buscar.
+# Retorna: True si aparece exactamente ese número, False en caso contrario.
+# Ejemplo: contiene_numero_exacto("Costo: 13100 m", 1310) -> False
+def contiene_numero_exacto(texto, valor):
+    patron = r"(?<!\d)(\d{1,3}(?:[.,]\d{3})+|\d+)(?!\d)"
+    for coincidencia in re.findall(patron, texto):
+        normalizado = coincidencia.replace(".", "").replace(",", "")
+        if normalizado.isdigit() and int(normalizado) == valor:
+            return True
+    return False
+
+
+# Descripción de la función: comprueba las cantidades atribuidas explícitamente
+# al costo o a la distancia y rechaza cualquier distancia en metros contradictoria.
+# Parámetros:
+#   respuesta: texto del agente.
+#   costo: costo calculado por Dijkstra.
+#   vertices: etiquetas del grafo para reconocer rutas mencionadas junto al costo.
+# Retorna: True si hay un costo explícito y todas las cantidades reconocidas coinciden.
+def costo_explicito_correcto(respuesta, costo, vertices=None):
+    texto = respuesta
+    for ruta in rutas_con_flechas(respuesta, vertices):
+        partes = []
+        for vertice in ruta:
+            partes.append(re.escape(vertice))
+        patron_ruta = r"(?<!\w)" + r"\s*(?:->|→)\s*".join(partes) + r"(?!\w)"
+        texto = re.sub(patron_ruta, " ", texto)
+    numero = r"([+-]?(?:\d{1,3}(?:[.,]\d{3})+|\d+))(?!\d|[.,]\d)"
+    patron = (
+        r"\b(?:costo|coste|distancia|cuesta)\b\s*"
+        r"(?:(?:total|mínim[oa]|minim[oa]|final|es|de|del|la|el|ruta|camino|recorrido|"
+        r"sería|seria|igual|a)\b\s*|[:=]\s*)*"
+        + numero
+    )
+    valores = []
+    for coincidencia in re.findall(patron, texto, re.IGNORECASE):
+        valores.append(int(coincidencia.replace(".", "").replace(",", "")))
+    if not valores:
+        return False
+    for valor in valores + numeros_en_metros(respuesta):
+        if valor != costo:
+            return False
+    return True
+
+
+# Descripción de la función: detecta si la consulta del usuario pide listar o
+# explicar los nodos/vértices seleccionados durante la ejecución de Dijkstra.
+# Parámetros:
+#   consulta: pregunta del usuario.
+# Retorna: True si solicita los nodos seleccionados, False en caso contrario.
+# Ejemplo: pide_nodos_seleccionados("¿Qué nodos fueron seleccionados?") -> True
+def pide_nodos_seleccionados(consulta):
+    if not consulta:
+        return False
+    minuscula = consulta.lower()
+    claves = [
+        "nodos seleccionados",
+        "vértices seleccionados",
+        "vertices seleccionados",
+        "orden de selección",
+        "orden de seleccion",
+        "fueron seleccionados",
+    ]
+    for clave in claves:
+        if clave in minuscula:
+            return True
+    return False
+
+
+# Descripción de la función: verifica que el orden aparezca como lista consecutiva
+# en una frase que identifique la selección de Dijkstra.
+# Parámetros:
+#   respuesta: texto del agente.
+#   orden_seleccion: lista de vértices fijados por Dijkstra en orden.
+# Retorna: True si hay una lista explícita en orden, False en otro caso.
+# Ejemplo: menciona_orden_seleccion("Orden: P, A, B", ["P", "A", "B"]) -> True
+def menciona_orden_seleccion(respuesta, orden_seleccion):
+    if len(orden_seleccion) == 0:
+        return True
+    if re.search(r"\b(?:no|nunca|jamás|jamas|tampoco|sin)\b", respuesta, re.IGNORECASE):
+        return False
+    vertices = []
+    for vertice in orden_seleccion:
+        vertices.append(r"(?<!\w)" + re.escape(str(vertice)) + r"(?!\w)")
+    separador = r"\s*(?:,|;|→|->|\by\b)\s*"
+    lista = separador.join(vertices)
+    contexto = r"(?:\borden\b|\b(?:nodos|vértices|vertices)\s+seleccionados\b)"
+    patron = contexto + r"[^.\n;]{0,100}?" + lista
+    return re.search(patron, respuesta, re.IGNORECASE) is not None
+
+
 # Descripción de la función: revisa si la respuesta del agente presenta la
-# ruta y el costo que calculó Python. Reglas:
-#   1. El costo calculado debe aparecer, y TODO número en metros que escriba
-#      el agente debe ser ese costo (si inventa otra distancia, falla).
+# ruta y el costo que calculó Python (y el orden de selección si se solicitó).
+# Reglas:
+#   1. Debe haber un costo explícito y todas las cantidades reconocidas deben
+#      coincidir; las negaciones se rechazan por ser ambiguas para este validador.
 #   2. Debe escribir al menos una ruta con flechas, y TODA ruta con flechas
 #      debe ir del origen al destino y costar lo mismo que calculó Python.
-#      Así se acepta cualquier ruta óptima si hubiera empates.
+#   3. Si verificar_seleccion es True, debe mencionar los nodos seleccionados
+#      en el mismo orden que calculó Python.
 # Parámetros:
 #   respuesta: texto del agente.
 #   grafo: grafo usado en la consulta.
 #   resultado: diccionario devuelto por dijkstra().
+#   verificar_seleccion: si es True exige también el orden de selección.
 # Retorna: True si la respuesta es correcta, False si no.
 # Ejemplo: respuesta_correcta("La ruta es P -> B -> D -> F -> V con costo 1310 m",
 #                             grafo_original(), dijkstra(g, "P", "V")) -> True
-def respuesta_correcta(respuesta, grafo, resultado):
+def respuesta_correcta(respuesta, grafo, resultado, verificar_seleccion=False):
     costo = resultado["costo"]
 
-    # Regla 1: el costo.
-    if str(costo) not in respuesta.replace(".", "").replace(",", ""):
+    if re.search(r"\b(?:no|nunca|jamás|jamas|tampoco|sin)\b", respuesta, re.IGNORECASE):
         return False
-    for numero in numeros_en_metros(respuesta):
-        if numero != costo:
-            return False
+    if not costo_explicito_correcto(respuesta, costo, grafo):
+        return False
 
     # Regla 2: las rutas.
-    rutas = rutas_con_flechas(respuesta)
+    rutas = rutas_con_flechas(respuesta, grafo)
     if len(rutas) == 0:
         return False
     for ruta in rutas:
         if ruta[0] != resultado["origen"] or ruta[-1] != resultado["destino"]:
             return False
         if costo_de_ruta(grafo, ruta) != costo:
+            return False
+
+    # Regla 3: nodos seleccionados en orden cuando la consulta los solicita.
+    if verificar_seleccion:
+        if not menciona_orden_seleccion(respuesta, resultado["orden_seleccion"]):
             return False
     return True
 
@@ -226,7 +345,7 @@ def respuesta_correcta(respuesta, grafo, resultado):
 # Retorna: diccionario con resultado, respuesta, correcta y tiempos (ms).
 # Ejemplo: explicar_ruta(grafo_original(), "P", "V", "¿Ruta de P a V?")
 #          -> {"resultado": {...}, "respuesta": "La ruta ...", "correcta": True, ...}
-def explicar_ruta(grafo, origen, destino, consulta):
+def explicar_ruta(grafo, origen, destino, consulta, modelo=None):
     inicio_total = time.perf_counter()
 
     inicio = time.perf_counter()
@@ -244,19 +363,35 @@ def explicar_ruta(grafo, origen, destino, consulta):
                  "- Cantidad de vértices seleccionados: " + str(resultado["nodos_extraidos"]) + "\n"
                  "- Relajaciones exitosas: " + str(resultado["relajaciones_exitosas"]))
 
+    requiere_seleccion = pide_nodos_seleccionados(consulta)
+    instruccion_extra = (
+        "Escribe la ruta, el costo y los vértices seleccionados en orden "
+        "exactamente como aparecen en los datos."
+    )
+    if requiere_seleccion:
+        instruccion_extra = (
+            "Es obligatorio escribir la ruta, el costo y enumerar TODOS los "
+            "vértices seleccionados en el orden exacto que aparece en los datos: "
+            + ", ".join(resultado["orden_seleccion"]) + "."
+        )
+
     prompt = ("Eres un asistente que explica resultados de rutas en un grafo.\n"
               "Estos datos los calculó un programa en Python con el algoritmo de Dijkstra. "
               "Son correctos: NO los cambies y NO hagas cálculos propios.\n"
               + datos + "\n\n"
               "Pregunta del usuario: " + consulta + "\n\n"
-              "Responde en español en máximo 4 oraciones. Escribe la ruta y el costo "
-              "exactamente como aparecen en los datos.")
-    respuesta = preguntar_al_modelo(prompt)
+              "Responde en español en máximo 4 oraciones. " + instruccion_extra)
+    respuesta = preguntar_al_modelo(prompt, modelo=modelo)
     tiempo_total = (time.perf_counter() - inicio_total) * 1000
 
     correcta = False
     if resultado["costo"] is not None:
-        correcta = respuesta_correcta(respuesta, grafo, resultado)
+        correcta = respuesta_correcta(
+            respuesta,
+            grafo,
+            resultado,
+            verificar_seleccion=requiere_seleccion,
+        )
     return {"resultado": resultado, "respuesta": respuesta, "correcta": correcta,
             "tiempo_dijkstra_ms": tiempo_dijkstra, "tiempo_total_ms": tiempo_total}
 
@@ -267,8 +402,8 @@ def explicar_ruta(grafo, origen, destino, consulta):
 # Parámetros: ninguno.
 # Retorna: texto con el análisis del modelo.
 # Ejemplo: analizar_codigo() -> "El código inicializa las distancias..."
-def analizar_codigo():
-    with open("src/dijkstra.py", encoding="utf-8") as archivo:
+def analizar_codigo(modelo=None):
+    with open(RAIZ / "src" / "models" / "dijkstra.py", encoding="utf-8") as archivo:
         codigo = archivo.read()
     # Solo se envía la función dijkstra() para que el modelo pequeño se concentre.
     inicio = codigo.find("def dijkstra(")
@@ -276,7 +411,7 @@ def analizar_codigo():
     funcion = codigo[inicio:fin]
 
     pruebas = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests"],
-                             capture_output=True, text=True)
+                             capture_output=True, text=True, cwd=RAIZ)
     resumen_pruebas = pruebas.stderr.strip().splitlines()[-3:]   # "Ran 10 tests ... OK"
     resumen_pruebas = " ".join(resumen_pruebas)
     print("Resultado de las pruebas de Python:", resumen_pruebas)
@@ -288,7 +423,7 @@ def analizar_codigo():
               "2) la lógica del algoritmo, 3) en qué condiciones funciona (por ejemplo, "
               "pesos no negativos) y 4) posibles errores o mejoras. Ten en cuenta el "
               "resultado de las pruebas.")
-    return preguntar_al_modelo(prompt, limite_tokens=500, evitar_repeticion=True)
+    return preguntar_al_modelo(prompt, limite_tokens=500, evitar_repeticion=True, modelo=modelo)
 
 
 # Descripción de la función: responde preguntas de teoría (Kruskal, Prim,
@@ -297,11 +432,11 @@ def analizar_codigo():
 #   consulta: pregunta del usuario.
 # Retorna: texto de la respuesta del modelo.
 # Ejemplo: responder_teoria("¿Por qué Kruskal no reemplaza a Dijkstra?")
-def responder_teoria(consulta):
+def responder_teoria(consulta, modelo=None):
     prompt = ("Eres un asistente de Matemáticas Discretas. Usa estas notas para responder:\n"
               + TEORIA + "\nPregunta: " + consulta + "\n"
               "Responde en español en máximo 5 oraciones, usando solo las notas.")
-    return preguntar_al_modelo(prompt)
+    return preguntar_al_modelo(prompt, modelo=modelo)
 
 
 # Descripción de la función: agrega una consulta y su respuesta al archivo de
@@ -311,10 +446,10 @@ def responder_teoria(consulta):
 #   texto: lo que se mostró como respuesta.
 # Retorna: None.
 # Ejemplo: guardar_evidencia("¿Ruta de P a V?", "La ruta es ...")
-def guardar_evidencia(consulta, texto):
+def guardar_evidencia(consulta, texto, modelo=None):
     with open(ARCHIVO_EVIDENCIA, "a", encoding="utf-8") as archivo:
         archivo.write("=" * 70 + "\n")
-        archivo.write(time.strftime("%Y-%m-%d %H:%M:%S") + " | modelo: " + MODELO + "\n")
+        archivo.write(time.strftime("%Y-%m-%d %H:%M:%S") + " | modelo: " + (modelo or MODELO) + "\n")
         archivo.write("CONSULTA: " + consulta + "\n")
         archivo.write(texto + "\n")
 
@@ -349,17 +484,18 @@ def mostrar_explicacion(salida):
 # Parámetros: ninguno.
 # Retorna: True si todo está listo.
 # Ejemplo: revisar_ollama() -> True
-def revisar_ollama():
+def revisar_ollama(modelo=None):
+    modelo_actual = modelo or MODELO
     try:
-        modelos = requests.get("http://localhost:11434/api/tags", timeout=5).json()["models"]
+        modelos = requests.get(URL_BASE_OLLAMA + "/api/tags", timeout=5).json()["models"]
     except requests.exceptions.ConnectionError:
         print("No se pudo conectar con Ollama. Abre la aplicación Ollama e intenta de nuevo.")
         return False
     nombres = []
     for modelo in modelos:
         nombres.append(modelo["name"])
-    if MODELO not in nombres:
-        print("El modelo", MODELO, "no está descargado. Ejecuta: ollama pull", MODELO)
+    if modelo_actual not in nombres:
+        print("El modelo", modelo_actual, "no está descargado. Ejecuta: ollama pull", modelo_actual)
         print("Modelos disponibles:", nombres)
         return False
     return True
@@ -412,7 +548,7 @@ if __name__ == "__main__":
                 es_cambio = True
         if "peso" in minuscula and es_cambio and len(vertices) >= 2:
             u, v = vertices[0], vertices[1]
-            nuevo = buscar_numero(consulta)
+            nuevo = buscar_numero(consulta, ultimo=True)
             if nuevo is None:
                 nuevo = int(input("¿Cuál es el nuevo peso de la arista " + u + "-" + v + "? "))
             antes = dijkstra(grafo, origen, destino)

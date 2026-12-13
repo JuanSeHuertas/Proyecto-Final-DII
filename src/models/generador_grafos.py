@@ -1,8 +1,8 @@
-# Integrante1: PrimerNombre SegundoApellido – código1
-# Integrante2: PrimerNombre SegundoApellido – código2
-# Integrante3: PrimerNombre SegundoApellido – código3
+# Integrante 1: Juan Sebastián Huertas Montoya – 2459505
+# Integrante 2: Juan Esteban Herrera Jaramillo – 2569084
+# Integrante 3: Juan José Cardona Rodríguez – 2569066
 # Docente: Luis Germán Toro Pareja
-# Número de grupo:
+# Número de grupo: 51
 # Laboratorio 5
 #
 # Archivo: generador_grafos.py
@@ -11,11 +11,12 @@
 # Se usa una semilla fija para que siempre salgan los mismos grafos.
 #
 # Uso (desde la raíz del repositorio):
-#   python src/generador_grafos.py  -> crea datos/grafos_experimentales/grafo_N.csv
+#   python -m src.models.generador_grafos  -> crea datos/grafos_experimentales/grafo_N.csv
 
 import random
 
-from grafo import guardar_aristas_csv
+from src.models.grafo import guardar_aristas_csv
+from src.rutas import DATOS
 
 TAMANIOS = [50, 100, 500]   # número de vértices de cada grafo de prueba
 ARISTAS_POR_VERTICE = 3     # cada grafo tiene 3 veces más aristas que vértices
@@ -74,7 +75,7 @@ if __name__ == "__main__":
     for n in TAMANIOS:
         m = n * ARISTAS_POR_VERTICE
         aristas = generar_aristas(n, m)
-        archivo = "datos/grafos_experimentales/grafo_" + str(n) + ".csv"
+        archivo = DATOS / "grafos_experimentales" / ("grafo_" + str(n) + ".csv")
         guardar_aristas_csv(aristas, archivo)
         print("Grafo de", n, "vértices y", m, "aristas (densidad",
               densidad(n, m), ") guardado en", archivo)

@@ -1,8 +1,8 @@
-# Integrante1: PrimerNombre SegundoApellido – código1
-# Integrante2: PrimerNombre SegundoApellido – código2
-# Integrante3: PrimerNombre SegundoApellido – código3
+# Integrante 1: Juan Sebastián Huertas Montoya – 2459505
+# Integrante 2: Juan Esteban Herrera Jaramillo – 2569084
+# Integrante 3: Juan José Cardona Rodríguez – 2569066
 # Docente: Luis Germán Toro Pareja
-# Número de grupo:
+# Número de grupo: 51
 # Laboratorio 5
 #
 # Archivo: grafo.py
@@ -15,17 +15,20 @@
 
 import csv
 
-# Aristas del enunciado: (vértice 1, vértice 2, peso en metros simulados).
-# El grafo es NO dirigido: cada arista se puede recorrer en los dos sentidos.
-ARISTAS_ORIGINALES = [
-    ("P", "A", 350), ("P", "B", 520),
-    ("A", "C", 400), ("A", "D", 600),
-    ("B", "D", 220), ("B", "E", 500),
-    ("C", "D", 250), ("C", "F", 450),
-    ("D", "F", 180), ("D", "E", 300),
-    ("E", "F", 250), ("E", "V", 350),
-    ("F", "V", 390),
-]
+from src.rutas import DATOS
+
+
+# Descripción de la función: lee las aristas base del grafo del proyecto desde
+# datos/grafo_original.csv.
+# Parámetros: ninguno.
+# Retorna: lista de tuplas (vertice_1, vertice_2, peso).
+def _leer_aristas_originales():
+    with open(DATOS / "grafo_original.csv", newline="", encoding="utf-8") as archivo:
+        lector = csv.DictReader(archivo)
+        return [(fila["vertice_1"], fila["vertice_2"], int(fila["peso"])) for fila in lector]
+
+
+ARISTAS_ORIGINALES = _leer_aristas_originales()
 
 # Qué significa cada vértice dentro del ejercicio.
 SIGNIFICADO = {
@@ -122,7 +125,7 @@ def cargar_grafo_csv(ruta_archivo):
 
 
 # Al ejecutar este archivo se guarda el grafo original en datos/.
-# Uso (desde la raíz del repositorio): python src/grafo.py
+# Uso (desde la raíz del repositorio): python -m src.models.grafo
 if __name__ == "__main__":
-    guardar_aristas_csv(ARISTAS_ORIGINALES, "datos/grafo_original.csv")
+    guardar_aristas_csv(ARISTAS_ORIGINALES, DATOS / "grafo_original.csv")
     print("Grafo original guardado en datos/grafo_original.csv")

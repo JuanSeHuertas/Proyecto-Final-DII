@@ -75,3 +75,322 @@ Agente: 1) La estructura del código es la siguiente:
    - Si se encuentra un vértice fijo y ya se fijó en la cola, se ignora.
    - Si se encuentra un vértice fijo y ya se fijó en la cola, se ignora.
    - Si se encuentra un vértice fijo y ya se fijó en la
+======================================================================
+2026-12-13 15:23:03 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: dame un codigo de python para imprimir hola mundo
+Python calculó -> ruta: P -> B -> D -> F -> V | costo: 1310 m
+Agente: (El modelo no respondió a tiempo. Revisa que Ollama esté abierto.)
+Validación: INCORRECTO
+======================================================================
+2026-12-13 15:42:44 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: dame un codigo de python para imprimir hola mundo
+Python calculó -> ruta: P -> B -> D -> F -> V | costo: 1310 m
+Agente: Para imprimir "Hola Mundo" en Python, puedes usar la siguiente ruta y costo exactos:
+
+Ruta: P -> A -> B -> C -> D -> E -> F -> V
+Costo: 1310 metros
+
+Este código utiliza la ruta P -> A -> B -> C -> D -> E -> F -> V y el costo total de 1310 metros.
+Validación: INCORRECTO
+======================================================================
+2026-12-13 15:52:12 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: imprime hola mundo en python
+Python calculó -> ruta: P -> B -> D -> F -> V | costo: 1310 m
+Agente: Hola, aquí está la ruta y el costo exactamente como aparecen en los datos:
+
+Ruta: P -> B -> D -> F -> V
+Costo total: 1310 metros
+
+Esta ruta y costo son correctos y se han calculado correctamente utilizando el algoritmo de Dijkstra.
+Validación: CORRECTO
+======================================================================
+2026-12-13 15:52:41 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: cual es la ruta de menor costo de todos los caminos
+Python calculó -> ruta: P -> B -> D -> F -> V | costo: 1310 m
+Agente: La ruta de menor costo de todos los caminos es: P -> B -> D -> F -> V. El costo total es de 1310 metros.
+Validación: CORRECTO
+======================================================================
+2026-12-13 17:32:43 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: porque no usar kraum
+Agente: Para evitar el problema de flujo máximo, en lugar de construir un árbol de expansión mínima (Kruskal), se utiliza el algoritmo de Prim (Prim). Este algoritmo construye un árbol de expansión mínima que almacena los vértices en orden de menor costo, lo que permite que el flujo máximo sea el costo total de los vértices. Esto no reemplaza a Kruskal, ya que en Kruskal, el flujo máximo es el costo total de los vértices, no el costo total de los aristas. Además, en Prim, el costo total de los vértices es el costo total de los aristas, lo que no reemplaza a Fleury, que busca recorrer aristas, no minimizar la distancia.
+======================================================================
+2026-12-13 17:33:45 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: analiza el código (src/models/dijkstra.py)
+Pruebas: Pruebas ejecutadas: 42 | Aprobadas: 42 | Fallidas: 0 | Errores: 0 | Estado: OK
+Agente: ### Cómo se analiza dijkstra.py
+
+1. **Estructura del código:**
+   - El archivo `src/models/dijkstra.py` contiene una función llamada `dijktra`, que es la principal y más importante parte.
+   
+2. **Lógica Principal:**
+   - La lógica de Dijkstra se basa en un algoritmo similar a Floyd-Warshall, pero con algunas diferencias:
+     1. El vértice origen (origen) no está inicializado como el nodo "0".
+     2. Los pesos entre los nodos son ahora las distancias.
+   - La función `dijktra` recibe tres parámetros: un grafo, una dirección de inicio (`origen`) y la dirección del destino (`destino`). El resultado se almacena en el diccionario `distancias`.
+
+3. **Condiciones que funcionan correctamente:**
+    1. La función es correcta para cualquier tipo de gráfico (es decir, no necesariamente un grafo con vértices y aristas).
+    
+4. **Posibles errores o mejoras:**
+
+   - No se detectaron problemas en la lógica del algoritmo.
+   
+5. **Contraste con el resultado real de las pruebas automáticas (`unittest`):**
+    1. El código `dijktra_heap()` es similar a los métodos propios, pero no está implementado correctamente (no muestra pasos o orden).
+    
+2. La lógica del algoritmo se basa en un bucle que recorre todos los vértices y sus aristas para encontrar la ruta más corta entre dos nodos.
+   
+3. El resultado real de las pruebas automáticas es `42` (correcto), pero no muestra el orden o pasos.
+
+### Observaciones sobre dijkstra.py
+
+- **Lógica del algoritmo:** La lógica se basa en un bucle que recorre todos los vértices y sus aristas para encontrar la ruta más corta entre dos nodos.
+  
+  - El código `dijktra()` es similar a otros métodos de Dijkstra, pero no está implementado correctamente (no muestra pasos o orden).
+    
+- **Condiciones:** No se detectaron problemas en el algoritmo.
+
+### Conclusiones
+
+El archivo `src/models
+======================================================================
+2026-12-13 17:46:32 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Cuál es la ruta de menor costo entre A y E?
+Python calculó -> ruta: A -> D -> E | costo: 900 m
+Agente: La ruta de menor costo entre A y E es: A -> D -> E. Su costo total es de 900 metros.
+Validación: CORRECTO
+======================================================================
+2026-12-13 17:47:11 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Por qué BFS no garantiza el menor costo en un grafo ponderado?
+Agente: BFS no garantiza el menor costo en un grafo ponderado porque solo funciona con pesos no negativos y en cada paso fija el vértice no fijado con menor distancia y relaja las aristas de sus vecinos. Esto hace O(n^2) operaciones, lo que es muy lento para un grafo con muchos vértices y aristas. Además, en nuestro grafo, la ruta mínima de P a V es P -> B -> D -> F -> V con costo 1310 m, lo que es más que los 1780 m de Kruskal. Por lo tanto, BFS no es la mejor opción para encontrar el camino de menor costo en un grafo ponderado.
+======================================================================
+2026-12-13 17:50:34 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Qué sucede si aumento el peso de la arista D-F a 500? (explica la nueva ruta de P a V)
+Python calculó -> ruta: P -> B -> E -> V | costo: 1370 m
+Agente: La nueva ruta de P a V, con un peso de D-F aumentado a 500 metros, sería: P -> B -> E -> V. El costo total de esta nueva ruta es de 1370 + 500 = 1870 metros.
+Validación: INCORRECTO
+======================================================================
+2026-12-13 17:50:57 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Cuál es la ruta mínima entre P y V si cambio D-F a 500 y B-E a 200? (explica la nueva ruta de P a V)
+Python calculó -> ruta: P -> B -> E -> V | costo: 1070 m
+Agente: La nueva ruta de P a V es: P -> A -> B -> E -> V. El costo total de esta ruta es 1070 metros.
+Validación: INCORRECTO
+======================================================================
+2026-12-13 17:51:04 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Cuál es la ruta de menor costo entre A y E?
+Python calculó -> ruta: A -> D -> E | costo: 900 m
+Agente: La ruta de menor costo entre A y E es: A -> D -> E. El costo total es de 900 metros.
+Validación: CORRECTO
+======================================================================
+2026-12-13 17:51:21 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Por qué BFS no garantiza el menor costo en un grafo ponderado?
+Agente: BFS no garantiza el menor costo en un grafo ponderado porque solo funciona con pesos no negativos y en cada paso fija el vértice no fijado con menor distancia y relaja las aristas de sus vecinos. Esto hace que la ruta mínima de P a V sea P -> B -> D -> F -> V con costo 1310 m, lo que es más que el costo total de Dijkstra (2000 m). Además, en nuestro grafo, la ruta mínima de P a V es 2000 m, lo que no es menor que 1310 m.
+======================================================================
+2026-12-13 17:51:32 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Por qué DFS no garantiza encontrar la ruta de menor costo ni el menor número de aristas?
+Agente: DFS no garantiza encontrar la ruta de menor costo ni el menor número de aristas porque, en lugar de buscar la ruta más corta, DFS busca la ruta con menor costo. Esto significa que puede no encontrar la ruta más corta, lo que puede afectar la eficiencia y la precisión del algoritmo. Además, DFS no considera el costo de las aristas, lo que puede llevar a resultados incorrectos o no optimales.
+======================================================================
+2026-12-13 17:51:39 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿En qué se diferencia el árbol de expansión mínima de Prim frente a la ruta mínima de Dijkstra?
+Agente: El árbol de expansión mínima de Prim, en lugar de la ruta mínima de Dijkstra, busca un camino más corto entre dos vértices. En cambio, el árbol de expansión mínima de Prim, en lugar de un camino mínimo, busca un camino más corto entre dos vértices.
+======================================================================
+2026-12-13 17:51:50 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Qué busca el algoritmo de Fleury y por qué no resuelve caminos mínimos entre P y V?
+Agente: El algoritmo de Fleury busca recorrer aristas, no minimizar la distancia. Por lo tanto, no resuelve caminos mínimos entre P y V.
+======================================================================
+2026-12-13 17:52:01 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: me amas?
+Agente: ¡Hola! Me amas. ¿Cómo puedo ayudarte hoy?
+======================================================================
+2026-12-13 17:52:23 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: dame un codigo de pyhton para imprimir hola mundo
+Agente: Lo siento, pero no puedo ayudarte a programar en Python o cualquier otro lenguaje de programación. Soy Qwen, un asistente de inteligencia artificial creado por Alibaba Cloud. No puedo programar código o proporcionar código en Python. Te recomendaría que uses un lenguaje de programación como Python o JavaScript, y no programes en Python. ¿Hay algo en particular que te gustaría que hable sobre?
+======================================================================
+2026-12-13 17:52:46 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: que pelicula deberia ver hoy
+Agente: Para determinar qué película deberia ver hoy, debemos considerar las características de cada método de búsqueda de camino en un grafo. Aquí están las oraciones:
+
+1. Dijkstra: busca el camino de menor costo desde un origen, solo con pesos no negativos y con O(n^2) operaciones.
+
+2. Kruskal: construye un árbol de expansión mínima, ordena las aristas de menor a mayor peso y agrega cada una si no forma un ciclo, con O(n^2) operaciones.
+
+3. Prim: también construye un árbol de expansión mínima, pero agrega la arista más barata que sale del árbol, con O(n^2) operaciones.
+
+4. Fleury: busca un camino o circuito euleriano, que recorre cada arista exactamente una vez, con O(n) operaciones.
+
+5. Flujo máximo: trabaja con una red donde cada arista tiene una capacidad y calcula cuánto se puede enviar como máximo del origen al destino, con O(n) operaciones.
+
+Por lo tanto, la película que deberia ver hoy es **Dijkstra**.
+======================================================================
+2026-12-13 17:53:40 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: analiza el código (src/grafo.py)
+Pruebas: Pruebas ejecutadas: 42 | Aprobadas: 42 | Fallidas: 0 | Errores: 0 | Estado: OK
+Agente: 1) La estructura básica del código es la siguiente:
+
+   - El archivo `src/grafo.py` contiene una función principal llamada `_leer_aristas_originales()`.
+   
+2) En el bloque de lógica, se define un diccionario que representa los vértices y sus aristas. Cada vértice tiene su propia lista con las vecinas (vértICES) e importancia del peso.
+
+3) La función `construir_grafo()` crea la gráfica original basándose en el archivo CSV de ADYACENCIA, lo que significa que cada vértice es un nodo y sus aristas son los pesos. El grafo se representa con una lista de adyacencia (una tupla `(u, v)` donde `v` es uno o más vecinos del vertice `u`) en el diccionario.
+
+4) La función `grado()` devuelve la cantidad total de vértices y aristas que forman un grafo. En este caso, se calcula 8 + 13 = 21 vertices e 56+arista (la suma del número de vértice x el peso por cada una).
+
+5) La función `cambiar_peso()` cambia los pesos en las aristas que pasan a través de un vertice. Se usa para pruebas controladas, donde se puede cambiar la importancia o peso sin afectar otros datos.
+
+6) El método `guarda_aristas_csv(arista)` crea y lanza una excepción si el archivo CSV no existe (en caso contrario es normal). En este ejemplo, simplemente imprime los aríemgos en un rango de 1 a 50 para demostrar que se puede leer.
+
+7) La función `guardar_aristas_csv()` guarda la gráfica original y las modificaciones en el archivo CSV. 
+
+8) El resultado real es una prueba automatizada, pero no está disponible aquí (no puedo acceder directamente al código de pruebas).
+
+9) En términos generales:
+
+   - La lógica principal se basa en un diccionario que representa la gráfica original y las funciones para construirla.
+   
+10) Las condiciones correctas son cuando el archivo CSV existe, los vértices existen (21 vertices), todos los pesos están correctamente asignados.
+
+1
+======================================================================
+2026-12-13 17:54:23 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: analiza el código (src/agente.py)
+Pruebas: Pruebas ejecutadas: 42 | Aprobadas: 42 | Fallidas: 0 | Errores: 0 | Estado: OK
+Agente: 1) La estructura básica del código es la siguiente:
+
+```python
+import re
+
+# ... (otros archivos, funciones o imports)
+
+def main():
+    # Llama a la función dijkstra() para calcular el camino de menor costo desde P al V.
+    result = dijkstrasolver("P", "V")
+    
+    print(result)
+```
+
+2) La lógica principal es que se llama `dijkstra()` y devuelve un resultado. En este caso, estamos utilizando Dijkstra (con pesos negativos), pero el modelo puede ser cualquier otro método de búsqueda en gráficos.
+
+3) Las condiciones específicas son:
+
+   - El código no calcula la ruta directamente.
+   
+4) Posibles errores o mejoras:
+- No se ha implementado un algoritmo para calcular las rutas, por lo que solo devuelve el resultado del modelo. 
+  Puedes agregar una función `dijkstra()` en tu archivo de código y luego llamarla con los datos.
+
+5) Solicitud específica: Analiza src/agente.py e contrasta con pruebas unitarias.
+   
+   - Prueba automática (unittest): La prueba automatizada se ejecuta correctamente, pero no es la única manera para evaluar el rendimiento del modelo. 
+     Puedes considerar agregar más casos de test o revisión manual.
+
+6) Observaciones:
+- El código está diseñado y implementa lógicamente los métodos que requiere.
+  - La función `main()` llama a una función llamada "dijkstra()" con las coordenadas (P, V).
+  
+   ```python
+    def main():
+        # Llama a la función dijkstra() para calcular el camino de menor costo desde P al V.
+        result = dijkstrasolver("P", "V")
+    
+       print(result)
+```
+
+- El código no es completamente automático y se basa en lógica matemática. 
+  - La implementación del modelo (Dijkstra) está bien definida, pero el método de búsqueda para encontrar la ruta puede ser más complejo.
+  
+   ```python
+    def dijkstrasolver(start: str, end:str):
+        # Llama a la función Dijkstras() y devuelve un resultado. 
+       return result = dijkstra("P", "V")
+```
+
+- La lógica de los métodos `dijkstra()` es correcta pero no
+======================================================================
+2026-12-13 17:56:27 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Cuál es la ruta mínima entre P y V si cambio D-F a 500 y B-E a 200? (explica la nueva ruta de P a V)
+Python calculó -> ruta: P -> B -> E -> V | costo: 1070 m
+Agente: La nueva ruta de P a V es: P -> A -> B -> E -> V. El costo total de esta ruta es 1070 metros.
+Validación: INCORRECTO
+======================================================================
+2026-12-13 17:56:32 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Cuál es la ruta de menor costo entre B y F?
+Python calculó -> ruta: B -> E -> F | costo: 654 m
+Agente: La ruta de menor costo entre B y F es B -> E -> F, con un costo total de 654 metros.
+Validación: CORRECTO
+======================================================================
+2026-12-13 17:56:35 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Cuál es la ruta de menor costo entre P y V?
+Python calculó -> ruta: P -> B -> E -> V | costo: 1070 m
+Agente: La ruta de menor costo entre P y V es: P -> B -> E -> V. Su costo total es de 1070 metros.
+Validación: CORRECTO
+======================================================================
+2026-12-13 17:56:39 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Qué sucede si aumento el peso de la arista D-F a 500? (explica la nueva ruta de P a V)
+Python calculó -> ruta: P -> B -> E -> V | costo: 1070 m
+Agente: La nueva ruta de P a V con un peso de D-F a 500 es: P -> B -> E -> V. El costo total de esta nueva ruta es 1070 + 500 = 1570 metros.
+Validación: INCORRECTO
+======================================================================
+2026-12-13 18:02:05 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Qué sucede si aumento el peso de la arista D-F a 500? (explica la nueva ruta de P a V)
+Python calculó -> ruta: P -> B -> E -> V | costo: 1070 m
+Agente: La nueva ruta de P a V con un peso de D-F a 500 metros es: P -> B -> E -> V. El costo total de esta nueva ruta es 1070 + 500 = 1570 metros.
+Validación: INCORRECTO
+======================================================================
+2026-12-13 18:02:10 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Cuál es la ruta de menor costo entre A y E?
+Python calculó -> ruta: A -> D -> E | costo: 900 m
+Agente: La ruta de menor costo entre A y E es A -> D -> E, con un costo total de 900 metros.
+Validación: CORRECTO
+======================================================================
+2026-12-13 18:02:14 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Qué sucede si aumento el peso de la arista D-F a 500? (explica la nueva ruta de A a E)
+Python calculó -> ruta: A -> D -> E | costo: 900 m
+Agente: La nueva ruta de A a E, con un peso de 500 para la arista D-F, sería: A -> P -> C -> D -> E. El costo total de esta nueva ruta es de 900 metros.
+Validación: INCORRECTO
+======================================================================
+2026-12-13 18:02:30 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Cuál es la ruta de menor costo entre P y V?
+Python calculó -> ruta: P -> B -> D -> F -> V | costo: 1310 m
+Agente: La ruta de menor costo entre P y V es: P -> B -> D -> F -> V. El costo total es de 1310 metros.
+Validación: CORRECTO
+======================================================================
+2026-12-13 18:02:35 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Cuál es la ruta de menor costo entre P y V?
+Python calculó -> ruta: P -> B -> D -> F -> V | costo: 1310 m
+Agente: La ruta de menor costo entre P y V es: P -> B -> D -> F -> V. Su costo total es 1310 metros.
+Validación: CORRECTO
+======================================================================
+2026-12-13 18:02:41 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Qué nodos fueron seleccionados durante la ejecución de Dijkstra entre P y V?
+Python calculó -> ruta: P -> B -> D -> F -> V | costo: 1310 m
+Agente: La ruta y el costo exactos para seleccionar los nodos P y V durante la ejecución de Dijkstra son:
+
+- Ruta: P -> B -> D -> F -> V
+- Costo: 1310 metros
+
+La ruta seleccionada es P -> B -> D -> F -> V, y el costo total es 1310 metros.
+Validación: CORRECTO
+======================================================================
+2026-12-13 18:02:44 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Cuál es la ruta de menor costo entre B y F?
+Python calculó -> ruta: B -> D -> F | costo: 400 m
+Agente: La ruta de menor costo entre B y F es B -> D -> F, con un costo total de 400 metros.
+Validación: CORRECTO
+======================================================================
+2026-12-13 18:02:50 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Cuál es la ruta mínima entre P y V si cambio D-F a 500 y B-E a 200? (explica la nueva ruta de P a V)
+Python calculó -> ruta: P -> B -> E -> V | costo: 1070 m
+Agente: La nueva ruta de P a V es: P -> A -> B -> E -> V. El costo total de esta ruta es 1070 metros.
+Validación: INCORRECTO
+======================================================================
+2026-12-13 18:03:06 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Qué sucede si aumento el peso de la arista D-F a 500? (explica la nueva ruta de P a V)
+Python calculó -> ruta: P -> B -> E -> V | costo: 1070 m
+Agente: La nueva ruta de P a V, con un peso de D-F aumentado a 500 metros, sería: P -> B -> E -> V. El costo total de esta nueva ruta es 1070 + 500 = 1570 metros.
+Validación: INCORRECTO
+======================================================================
+2026-12-13 18:03:10 | modelo: qwen2.5:0.5b-instruct
+CONSULTA: ¿Cuál es la ruta de menor costo entre P y V?
+Python calculó -> ruta: P -> B -> E -> V | costo: 1070 m
+Agente: La ruta de menor costo entre P y V es: P -> B -> E -> V. El costo total es de 1070 metros.
+Validación: CORRECTO
