@@ -52,11 +52,12 @@ class PruebasIntegracion(unittest.TestCase):
                 self.assertGreater(len(ConsistenciaModel().listar_archivos_consistencia()), 0)
                 self.assertGreater(len(RendimientoModel().leer_mediciones_csv()), 0)
                 modelo = AgenteModel(AppStateModel())
-                self.assertTrue(modelo._resolver_ruta_archivo_fuente("src/dijkstra.py").endswith(
-                    "src/models/dijkstra.py"))
+                # replace: en Windows las rutas usan "\\" en lugar de "/".
+                self.assertTrue(modelo._resolver_ruta_archivo_fuente("src/dijkstra.py")
+                                .replace("\\", "/").endswith("src/models/dijkstra.py"))
                 for ruta in ("src/services/agente.py", "src/controllers/agente.py", "src/agente.py"):
-                    self.assertTrue(modelo._resolver_ruta_archivo_fuente(ruta).endswith(
-                        "src/services/agente.py"))
+                    self.assertTrue(modelo._resolver_ruta_archivo_fuente(ruta)
+                                    .replace("\\", "/").endswith("src/services/agente.py"))
                 with patch.object(agente, "preguntar_al_modelo", return_value="correcto"), \
                         patch.object(agente.subprocess, "run") as proceso:
                     proceso.return_value.stderr = "Ran tests\nOK"
